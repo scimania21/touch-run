@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>터치 달리기</title>
     <style>
+        /* 폰트 및 스타일 (기존과 동일) */
         @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
         
         body {
@@ -14,12 +15,9 @@
             overflow-x: hidden; touch-action: manipulation;
         }
         
-        /* 버튼 스타일 */
         .btn {
-            padding: 12px 20px; 
-            border: none; border-radius: 12px;
-            font-size: 1.2rem; 
-            font-family: 'Jua', sans-serif; cursor: pointer; margin: 5px;
+            padding: 12px 20px; border: none; border-radius: 12px;
+            font-size: 1.2rem; font-family: 'Jua', sans-serif; cursor: pointer; margin: 5px;
             box-shadow: 0 4px 0 rgba(0,0,0,0.2); transition: transform 0.1s;
         }
         .btn:active { transform: scale(0.95); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
@@ -32,15 +30,13 @@
         .screen { display: none; width: 100%; max-width: 700px; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; }
         .active { display: flex; }
 
-        /* 박스 디자인 */
+        /* 디자인 요소들 */
         .white-box {
             background: white; padding: 40px 30px; border-radius: 25px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.1); text-align: center; 
-            width: 90%; max-width: 500px;
-            display: flex; flex-direction: column; align-items: center;
+            width: 90%; max-width: 500px; display: flex; flex-direction: column; align-items: center;
         }
 
-        /* 1. 로그인 화면 */
         #login-screen h1 { font-size: 3rem; color: #333; margin: 0 0 20px 0; }
         input[type="text"] {
             padding: 15px; font-size: 1.3rem; text-align: center; border-radius: 12px; border: 3px solid #ddd; width: 90%; margin-bottom: 20px; font-family: 'Jua', sans-serif; outline: none;
@@ -49,7 +45,6 @@
         
         .login-btns { display: flex; justify-content: center; width: 100%; margin-bottom: 15px; flex-wrap: wrap;}
         
-        /* 명예의 전당 바로가기 영역 */
         .hall-of-fame-links {
             margin-top: 20px; padding-top: 15px; border-top: 2px dashed #eee;
             display: flex; flex-direction: column; align-items: center; width: 100%;
@@ -57,111 +52,45 @@
         .link-label { font-size: 1.1rem; color: #555; margin-bottom: 10px; }
         .link-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;}
 
-        /* 2. 게임 선택 화면 */
         #select-screen h2 { font-size: 2.2rem; margin-bottom: 20px; color: #333; }
         #welcome-msg { font-size: 1.3rem; color: #666; margin-bottom: 30px; }
         .game-select-btns { display: flex; gap: 15px; margin-bottom: 30px; justify-content: center; width: 100%; }
 
-        /* 공통: 명예의 전당 디자인 */
+        /* 명예의 전당 */
         .hall-of-fame-container { width: 100%; background: white; border-radius: 15px; padding: 15px; }
-        
-        .podium-container { 
-            display: flex; justify-content: center; align-items: flex-end; 
-            height: 180px; 
-            margin-bottom: 15px; border-bottom: 4px solid #eee; 
-            padding-bottom: 15px;
-        }
+        .podium-container { display: flex; justify-content: center; align-items: flex-end; height: 180px; margin-bottom: 15px; border-bottom: 4px solid #eee; padding-bottom: 15px; }
         .podium-place { display: flex; flex-direction: column; align-items: center; width: 30%; margin: 0 3px; }
-        .podium-bar { 
-            width: 100%; border-radius: 10px 10px 0 0; display: flex; 
-            justify-content: center; align-items: flex-start; padding-top: 10px; color: white; font-weight: bold; font-size: 1.1rem;
-            box-shadow: 0 -3px 0 rgba(0,0,0,0.1) inset;
-        }
-        
+        .podium-bar { width: 100%; border-radius: 10px 10px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 10px; color: white; font-weight: bold; font-size: 1.1rem; box-shadow: 0 -3px 0 rgba(0,0,0,0.1) inset; }
         .rank-1 .podium-bar { height: 130px; background: #ffd700; order: 2; z-index: 2; } 
         .rank-2 .podium-bar { height: 90px; background: #c0c0c0; order: 1; z-index: 1; } 
         .rank-3 .podium-bar { height: 60px; background: #cd7f32; order: 3; z-index: 0; } 
-        
         .podium-name { font-size: 1.1rem; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-weight: bold; }
         .podium-record { font-size: 0.9rem; color: #666; margin-bottom: 3px;}
 
-        /* 결과 테이블 스크롤 영역 */
-        .rank-list-wrapper {
-            max-height: 400px;
-            overflow-y: auto;
-            border-bottom: 1px solid #eee;
-        }
-
+        /* 스크롤 영역 */
+        .rank-list-wrapper { max-height: 400px; overflow-y: auto; border-bottom: 1px solid #eee; }
         .result-table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 1.1rem; }
         .result-table th, .result-table td { padding: 10px; text-align: center; border-bottom: 1px solid #eee; }
         .result-table th { background: #f8f9fa; color: #555; position: sticky; top: 0; }
         
-        /* 게임 화면 요소 */
+        /* 게임 화면 */
         #timer-display { font-size: 4rem; color: #333; margin: 15px 0; font-variant-numeric: tabular-nums; }
-        #track-container {
-            width: 100%; height: 180px; background: #fff; border-radius: 15px;
-            border: 4px solid #333; position: relative; margin-bottom: 30px; overflow: hidden;
-        }
-        #runner { 
-            font-size: 5rem; 
-            position: absolute; 
-            bottom: 20px; 
-            left: 5%; 
-            transform: scaleX(-1); 
-            transition: left 0.05s linear;
-            z-index: 10;
-        }
+        #track-container { width: 100%; height: 180px; background: #fff; border-radius: 15px; border: 4px solid #333; position: relative; margin-bottom: 30px; overflow: hidden; }
+        #runner { font-size: 5rem; position: absolute; bottom: 20px; left: 5%; transform: scaleX(-1); transition: left 0.05s linear; z-index: 10; }
         .line { position: absolute; top: 0; bottom: 0; width: 5px; }
         #start-line { left: 5%; background: #43e97b; }
-        
-        #finish-line { 
-            right: 0; 
-            width: 15px; 
-            background: repeating-linear-gradient(45deg, black, black 10px, white 10px, white 20px); 
-            border-left: 3px solid #333; 
-            z-index: 5;
-        }
-        
-        #run-button {
-            width: 200px; height: 200px; border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #ff7e5f, #feb47b);
-            border: 6px solid #fff; color: white; font-size: 2.2rem; font-family: 'Jua', sans-serif;
-            box-shadow: 0 10px 20px rgba(255, 126, 95, 0.4); cursor: pointer; display: flex; justify-content: center; align-items: center; user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
+        #finish-line { right: 0; width: 15px; background: repeating-linear-gradient(45deg, black, black 10px, white 10px, white 20px); border-left: 3px solid #333; z-index: 5; }
+        #run-button { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ff7e5f, #feb47b); border: 6px solid #fff; color: white; font-size: 2.2rem; font-family: 'Jua', sans-serif; box-shadow: 0 10px 20px rgba(255, 126, 95, 0.4); cursor: pointer; display: flex; justify-content: center; align-items: center; user-select: none; -webkit-tap-highlight-color: transparent; }
         #run-button:active { transform: scale(0.95); }
 
-        .result-btn-container {
-            margin-top: 20px;
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        
-        #loading {
-            position: fixed; top:0; left:0; width:100%; height:100%;
-            background: rgba(255,255,255,0.8); display: none;
-            justify-content: center; align-items: center; font-size: 2rem; color: #007aff; z-index: 1000;
-        }
+        #loading { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.8); display: none; justify-content: center; align-items: center; font-size: 2rem; color: #007aff; z-index: 1000; }
 
-        /* 비밀번호 입력 모달창 스타일 */
-        #password-modal {
-            display: none; position: fixed; top:0; left:0; width:100%; height:100%;
-            background: rgba(0,0,0,0.5); z-index: 2000;
-            justify-content: center; align-items: center;
-        }
-        .modal-box {
-            background: white; padding: 30px; border-radius: 20px;
-            text-align: center; width: 90%; max-width: 350px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-        }
+        /* 비밀번호 모달 */
+        #password-modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-box { background: white; padding: 30px; border-radius: 20px; text-align: center; width: 90%; max-width: 350px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
         .modal-box h3 { margin-top: 0; color: #333; font-size: 1.5rem; }
-        .modal-box p { color: #666; margin-bottom: 15px; }
-        .modal-box input[type="password"] {
-            padding: 12px; font-size: 1.2rem; border-radius: 10px; border: 2px solid #ddd;
-            width: 80%; text-align: center; margin-bottom: 20px; font-family: sans-serif;
-        }
+        .modal-box input[type="password"] { padding: 12px; font-size: 1.2rem; border-radius: 10px; border: 2px solid #ddd; width: 80%; text-align: center; margin-bottom: 20px; font-family: sans-serif; }
+        .result-btn-container { margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     </style>
 </head>
 <body>
@@ -257,7 +186,7 @@
 
     <script>
         // ============================================================
-        // [중요] 앱스 스크립트 배포 URL을 여기에 넣으세요
+        // [중요] 주소를 넣을 때 따옴표("")를 꼭 남겨두세요!
         const GAS_URL = "https://script.google.com/macros/s/AKfycbwH96vYjpQGR1i8VPSgdo5hhabYc8_QZl4Yw4rW5wjqOW0vQxJDJMNNbYbNUZYi7DLD/exec";
         // ============================================================
 
@@ -268,7 +197,7 @@
         let isPlaying = false;
         let distance = 0;
         
-        // [수정됨] 100m 달리기: 150번 터치해야 100이 되도록 설정 (100 / 150)
+        // 100m 달리기: 150번 터치 (100 / 150)
         const CLICK_POWER_100M = 100 / 150; 
 
         function showScreen(id) {
@@ -278,6 +207,144 @@
                 document.body.style.justifyContent = 'center';
             } else {
                 document.body.style.justifyContent = 'flex-start';
+            }
+        }
+
+        function goToSelect() {
+            const name = document.getElementById('username').value.trim();
+            if(!name) return alert("닉네임을 입력해주세요!");
+            currentUser = name;
+            document.getElementById('welcome-msg').innerText = `${currentUser} 선수 환영합니다!`;
+            showScreen('select-screen');
+        }
+
+        function initGame(mode) {
+            currentMode = mode;
+            document.getElementById('game-title').innerText = mode === '100m' ? "100m 달리기" : "10초 달리기";
+            distance = 0;
+            document.getElementById('runner').style.left = '5%';
+            document.getElementById('timer-display').innerText = '0.00';
+            document.getElementById('timer-display').style.color = '#333';
+            
+            // 결승선 표시 (100m만)
+            const finishLine = document.getElementById('finish-line');
+            finishLine.style.display = mode === '100m' ? 'block' : 'none';
+
+            showScreen('game-screen');
+            
+            const btn = document.getElementById('run-button');
+            btn.disabled = true;
+            let count = 3;
+            btn.innerText = count;
+            
+            let cd = setInterval(() => {
+                count--;
+                if(count > 0) btn.innerText = count;
+                else {
+                    clearInterval(cd);
+                    startGame();
+                }
+            }, 800);
+        }
+
+        function restartGame() { initGame(currentMode); }
+
+        function startGame() {
+            isPlaying = true;
+            startTime = Date.now();
+            const btn = document.getElementById('run-button');
+            btn.disabled = false;
+            btn.innerText = "달려!";
+            
+            timerInterval = setInterval(() => {
+                if(!isPlaying) return;
+                const now = (Date.now() - startTime) / 1000;
+                
+                if(currentMode === '100m') {
+                    document.getElementById('timer-display').innerText = now.toFixed(2);
+                } else {
+                    document.getElementById('timer-display').innerText = now.toFixed(2);
+                    if(now >= 10) finishGame(10);
+                }
+            }, 10);
+        }
+
+        const runBtn = document.getElementById('run-button');
+        runBtn.addEventListener('mousedown', handleInput);
+        runBtn.addEventListener('touchstart', (e) => { 
+            e.preventDefault(); 
+            handleInput(); 
+        });
+
+        function handleInput() {
+            if(!isPlaying) return;
+
+            if(currentMode === '100m') {
+                distance += CLICK_POWER_100M;
+                
+                // 100% 도달 시 종료
+                if (distance >= 100) {
+                    distance = 100; 
+                    document.getElementById('runner').style.left = '90%'; 
+                    finishGame(((Date.now() - startTime)/1000).toFixed(2));
+                    return; 
+                }
+
+                // 5% ~ 90% 사이 이동
+                let visual = 5 + (distance / 100) * (90 - 5); 
+                document.getElementById('runner').style.left = `${visual}%`;
+
+            } else {
+                // 10초 달리기
+                let randomMove = (Math.random() * 0.4) + 0.8;
+                randomMove = parseFloat(randomMove.toFixed(2));
+                distance += randomMove;
+                
+                let visual = 5 + (distance % 85);
+                document.getElementById('runner').style.left = `${visual}%`;
+            }
+        }
+
+        async function finishGame(record) {
+            if(!isPlaying) return; 
+            isPlaying = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('run-button').disabled = true;
+            document.getElementById('run-button').innerText = "종료";
+            
+            const unit = currentMode === '100m' ? '초' : 'm';
+            let displayRecord = currentMode === '100m' ? record : distance.toFixed(2);
+            
+            document.getElementById('my-record').innerText = `내 기록: ${displayRecord}${unit}`;
+            
+            await sendDataAndLoadRanking(displayRecord);
+            showScreen('result-screen');
+        }
+
+        async function sendDataAndLoadRanking(record) {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'flex';
+            try {
+                await fetch(GAS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'save',
+                        gameMode: currentMode,
+                        name: currentUser,
+                        record: record
+                    })
+                });
+                await new Promise(r => setTimeout(r, 1000));
+                const res = await fetch(`${GAS_URL}?mode=${currentMode}`);
+                const data = await res.json();
+                drawHallOfFame(data, 'result-podium-area', 'result-rank-body', currentMode === '100m' ? '초' : 'm');
+            } catch (e) {
+                alert("통신 오류가 발생했습니다.");
+            } finally {
+                loading.style.display = 'none';
             }
         }
 
@@ -333,134 +400,39 @@
             }
         }
         function closeRankingView() { showScreen('login-screen'); }
-        function goToSelect() {
-            const name = document.getElementById('username').value.trim();
-            if(!name) return alert("닉네임을 입력해주세요!");
-            currentUser = name;
-            document.getElementById('welcome-msg').innerText = `${currentUser} 선수 환영합니다!`;
-            showScreen('select-screen');
+
+        // 비밀번호 관련 함수
+        function openResetModal() {
+            document.getElementById('password-modal').style.display = 'flex';
+            document.getElementById('admin-password').value = '';
+            document.getElementById('admin-password').focus();
         }
+        function closePasswordModal() { document.getElementById('password-modal').style.display = 'none'; }
 
-        function initGame(mode) {
-            currentMode = mode;
-            document.getElementById('game-title').innerText = mode === '100m' ? "100m 달리기" : "10초 달리기";
-            distance = 0;
-            document.getElementById('runner').style.left = '5%';
-            document.getElementById('timer-display').innerText = '0.00';
-            document.getElementById('timer-display').style.color = '#333';
-            
-            const finishLine = document.getElementById('finish-line');
-            finishLine.style.display = mode === '100m' ? 'block' : 'none';
-
-            showScreen('game-screen');
-            
-            const btn = document.getElementById('run-button');
-            btn.disabled = true;
-            let count = 3;
-            btn.innerText = count;
-            
-            let cd = setInterval(() => {
-                count--;
-                if(count > 0) btn.innerText = count;
-                else {
-                    clearInterval(cd);
-                    startGame();
-                }
-            }, 800);
-        }
-
-        function restartGame() {
-            initGame(currentMode);
-        }
-
-        function startGame() {
-            isPlaying = true;
-            startTime = Date.now();
-            const btn = document.getElementById('run-button');
-            btn.disabled = false;
-            btn.innerText = "달려!";
-            
-            timerInterval = setInterval(() => {
-                if(!isPlaying) return;
-                const now = (Date.now() - startTime) / 1000;
-                
-                if(currentMode === '100m') {
-                    document.getElementById('timer-display').innerText = now.toFixed(2);
+        async function confirmReset() {
+            const pw = document.getElementById('admin-password').value;
+            if(!pw) { alert("비밀번호를 입력하세요."); return; }
+            closePasswordModal();
+            document.getElementById('loading').style.display = 'flex';
+            try {
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'reset', password: pw })
+                });
+                const data = await res.json();
+                if (data.result === 'success') {
+                    alert("성공적으로 초기화되었습니다.");
+                    location.reload();
                 } else {
-                    document.getElementById('timer-display').innerText = now.toFixed(2);
-                    if(now >= 10) finishGame(10);
+                    alert("비밀번호가 틀렸습니다!");
                 }
-            }, 10);
-        }
-
-        const runBtn = document.getElementById('run-button');
-        runBtn.addEventListener('mousedown', handleInput);
-        runBtn.addEventListener('touchstart', (e) => { 
-            e.preventDefault(); 
-            handleInput(); 
-        });
-
-        function handleInput() {
-            if(!isPlaying) return;
-
-            if(currentMode === '100m') {
-                distance += CLICK_POWER_100M;
-                
-                if (distance >= 100) {
-                    distance = 100; 
-                    document.getElementById('runner').style.left = '90%'; 
-                    finishGame(((Date.now() - startTime)/1000).toFixed(2));
-                    return; 
-                }
-
-                let visual = 5 + (distance / 100) * (90 - 5); 
-                document.getElementById('runner').style.left = `${visual}%`;
-
-            } else {
-                let randomMove = (Math.random() * 0.4) + 0.8;
-                randomMove = parseFloat(randomMove.toFixed(2));
-                distance += randomMove;
-                
-                let visual = 5 + (distance % 85);
-                document.getElementById('runner').style.left = `${visual}%`;
+            } catch (e) {
+                alert("통신 오류 혹은 권한 문제입니다.");
+            } finally {
+                document.getElementById('loading').style.display = 'none';
             }
         }
-
-        async function finishGame(record) {
-            if(!isPlaying) return; 
-            isPlaying = false;
-            clearInterval(timerInterval);
-            
-            document.getElementById('run-button').disabled = true;
-            document.getElementById('run-button').innerText = "종료";
-            
-            const unit = currentMode === '100m' ? '초' : 'm';
-            let displayRecord = currentMode === '100m' ? record : distance.toFixed(2);
-            
-            document.getElementById('my-record').innerText = `내 기록: ${displayRecord}${unit}`;
-            
-            await sendDataAndLoadRanking(displayRecord);
-            showScreen('result-screen');
-        }
-
-        async function sendDataAndLoadRanking(record) {
-            const loading = document.getElementById('loading');
-            loading.style.display = 'flex';
-            try {
-                await fetch(GAS_URL, {
-                    method: 'POST',
-                    mode: 'no-cors', 
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'save',
-                        gameMode: currentMode,
-                        name: currentUser,
-                        record: record
-                    })
-                });
-                
-                await new Promise(r => setTimeout(r, 1000));
-                
-                const res = await fetch(`${GAS_URL}?mode=${currentMode}`);
-                const data = await res.json();
-                drawHallOfFame(data, 'result-podium-area
+    </script>
+</body>
+</html>
