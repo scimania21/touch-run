@@ -145,7 +145,7 @@
             justify-content: center; align-items: center; font-size: 2rem; color: #007aff; z-index: 1000;
         }
 
-        /* [추가] 비밀번호 입력 모달창 스타일 */
+        /* 비밀번호 입력 모달창 스타일 */
         #password-modal {
             display: none; position: fixed; top:0; left:0; width:100%; height:100%;
             background: rgba(0,0,0,0.5); z-index: 2000;
@@ -160,7 +160,7 @@
         .modal-box p { color: #666; margin-bottom: 15px; }
         .modal-box input[type="password"] {
             padding: 12px; font-size: 1.2rem; border-radius: 10px; border: 2px solid #ddd;
-            width: 80%; text-align: center; margin-bottom: 20px; font-family: sans-serif; /* 점 표시를 위해 */
+            width: 80%; text-align: center; margin-bottom: 20px; font-family: sans-serif;
         }
     </style>
 </head>
@@ -268,7 +268,8 @@
         let isPlaying = false;
         let distance = 0;
         
-        const CLICK_POWER_100M = 1; 
+        // [수정됨] 100m 달리기: 150번 터치해야 100이 되도록 설정 (100 / 150)
+        const CLICK_POWER_100M = 100 / 150; 
 
         function showScreen(id) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -446,12 +447,9 @@
             const loading = document.getElementById('loading');
             loading.style.display = 'flex';
             try {
-                // [중요] 비밀번호 검증과 달리 기록 저장은 'no-cors'를 사용할 수도 있지만,
-                // 응답(랭킹)을 확실히 받기 위해 표준 fetch를 사용합니다.
-                // 배포 방식에 따라 CORS 이슈가 있을 수 있습니다.
                 await fetch(GAS_URL, {
                     method: 'POST',
-                    mode: 'no-cors',  // 기록 저장은 no-cors로 안전하게 전송
+                    mode: 'no-cors', 
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         action: 'save',
@@ -463,66 +461,6 @@
                 
                 await new Promise(r => setTimeout(r, 1000));
                 
-                // 랭킹 불러오기는 GET 방식이므로 보통 CORS 문제가 적습니다.
                 const res = await fetch(`${GAS_URL}?mode=${currentMode}`);
                 const data = await res.json();
-                drawHallOfFame(data, 'result-podium-area', 'result-rank-body', currentMode === '100m' ? '초' : 'm');
-            } catch (e) {
-                alert("통신 오류가 발생했습니다.");
-            } finally {
-                loading.style.display = 'none';
-            }
-        }
-
-        // ================== [수정됨] 비밀번호 모달 관련 함수 ==================
-        function openResetModal() {
-            document.getElementById('password-modal').style.display = 'flex';
-            document.getElementById('admin-password').value = '';
-            document.getElementById('admin-password').focus();
-        }
-
-        function closePasswordModal() {
-            document.getElementById('password-modal').style.display = 'none';
-        }
-
-        async function confirmReset() {
-            const pw = document.getElementById('admin-password').value;
-            if(!pw) {
-                alert("비밀번호를 입력하세요.");
-                return;
-            }
-
-            closePasswordModal();
-            document.getElementById('loading').style.display = 'flex';
-
-            try {
-                // 비밀번호 확인을 위해 mode: 'no-cors'를 제거하고 응답을 받습니다.
-                // 주의: GAS 배포가 'Anyone'으로 되어 있어야 CORS 문제없이 응답을 읽을 수 있습니다.
-                const res = await fetch(GAS_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // JSON 대신 text/plain 사용 (CORS 완화)
-                    body: JSON.stringify({ action: 'reset', password: pw })
-                });
-                
-                const data = await res.json();
-
-                if (data.result === 'success') {
-                    alert("성공적으로 초기화되었습니다.");
-                    location.reload();
-                } else {
-                    alert("비밀번호가 틀렸습니다!");
-                }
-            } catch (e) {
-                // CORS 문제로 응답을 못 읽는 경우(보안 정책상)도 있을 수 있음
-                // 하지만 요청은 갔을 것이므로, 만약 여기서 에러가 난다면
-                // no-cors로 보내고 "요청했습니다"라고만 띄우는 것이 안전할 수 있음.
-                // 여기서는 최대한 응답을 읽어보려고 시도함.
-                alert("통신 오류 혹은 권한 문제입니다. (CORS)");
-                console.error(e);
-            } finally {
-                document.getElementById('loading').style.display = 'none';
-            }
-        }
-    </script>
-</body>
-</html>
+                drawHallOfFame(data, 'result-podium-area
